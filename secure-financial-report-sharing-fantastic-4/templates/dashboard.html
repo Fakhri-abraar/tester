@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Secure File Exchange{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2 style="color: #667eea; margin-bottom: 0.5rem;">Welcome, {{ user.username }}! 👋</h2>
+    <p style="color: #666;">Manage your encrypted files and shared reports</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+    <div style="padding: 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; color: white;">
+        <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ user.files.count() }}</h3>
+        <p style="font-size: 1.1rem;">Uploaded Files</p>
+    </div>
+    
+    <div style="padding: 2rem; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 10px; color: white;">
+        <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">0</h3>
+        <p style="font-size: 1.1rem;">Shared With Me</p>
+    </div>
+    
+    <div style="padding: 2rem; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border-radius: 10px; color: white;">
+        <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ (user.files|sum(attribute='file_size') / 1024 / 1024)|round(2) }} MB</h3>
+        <p style="font-size: 1.1rem;">Total Storage</p>
+    </div>
+</div>
+
+<div style="background: #f8f9fa; padding: 3rem; border-radius: 10px; text-align: center;">
+    <h3 style="color: #667eea; margin-bottom: 1rem;">Quick Actions</h3>
+    <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+        <a href="{{ url_for('files.upload') }}" 
+           style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 8px; font-weight: bold; transition: all 0.3s; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);"
+           onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(102, 126, 234, 0.6)';"
+           onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(102, 126, 234, 0.4)';">
+            📤 Upload File
+        </a>
+        <a href="{{ url_for('files.my_files') }}" 
+           style="background: white; color: #667eea; padding: 1rem 2rem; text-decoration: none; border-radius: 8px; font-weight: bold; border: 2px solid #667eea; transition: all 0.3s;"
+           onmouseover="this.style.background='#667eea'; this.style.color='white';"
+           onmouseout="this.style.background='white'; this.style.color='#667eea';">
+            📁 My Files
+        </a>
+        <button class="btn btn-secondary" disabled style="opacity: 0.5; cursor: not-allowed; background: #e0e0e0; color: #999; padding: 1rem 2rem; border: none; border-radius: 8px; font-weight: bold;">
+            👥 Shared Files (Phase 4)
+        </button>
+    </div>
+    <p style="color: #666; margin-top: 2rem;">
+        Start uploading your encrypted files! File sharing coming in Phase 4.
+    </p>
+</div>
+
+<div style="margin-top: 3rem; padding: 2rem; background: #d4edda; border-radius: 10px; border-left: 4px solid #28a745;">
+    <h4 style="color: #155724; margin-bottom: 1rem;">✅ Phase 3 Complete - File Upload Ready!</h4>
+    <p style="color: #155724; line-height: 1.6;">
+        <strong>File encryption system is ready!</strong><br>
+        ✓ Upload files with AES/DES/RC4 encryption<br>
+        ✓ Download and decrypt your files<br>
+        ✓ View all your encrypted files<br>
+        <strong>Next:</strong> Phase 4 - File Sharing Between Users
+    </p>
+</div>
+{% endblock %}

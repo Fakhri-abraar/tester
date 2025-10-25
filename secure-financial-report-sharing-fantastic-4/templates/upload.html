@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Upload File{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin-top: 2rem;">
+    <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+        <h2 style="color: white; margin-bottom: 1.5rem; text-align: center;">
+            <i class="fas fa-upload"></i> Upload Encrypted File
+        </h2>
+        
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+            <!-- File Selection -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="file" style="color: white; font-weight: bold; display: block; margin-bottom: 0.5rem;">
+                    Select File
+                </label>
+                <div style="position: relative;">
+                    <input 
+                        type="file" 
+                        name="file" 
+                        id="file" 
+                        required 
+                        style="display: block; width: 100%; padding: 0.75rem; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: white; font-size: 1rem;"
+                        onchange="updateFileName()"
+                    >
+                </div>
+                <small style="color: rgba(255,255,255,0.8); display: block; margin-top: 0.5rem;">
+                    Allowed types: Excel (<strong>.xlsx only</strong>, not .xls), Images (.png, .jpg, .jpeg, .gif), Documents (.pdf, .doc, .docx), Text (.txt, .csv)
+                </small>
+                <small style="color: rgba(255,255,255,0.8); display: block; margin-top: 0.25rem;">
+                    Max size: 16 MB
+                </small>
+                <small style="color: #fbbf24; display: block; margin-top: 0.25rem;">
+                    ⚠️ Note: Old .xls files are stored encrypted, but data extraction only works with .xlsx files
+                </small>
+            </div>
+
+            <!-- Algorithm Selection -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="algorithm" style="color: white; font-weight: bold; display: block; margin-bottom: 0.5rem;">
+                    Encryption Algorithm
+                </label>
+                <select 
+                    name="algorithm" 
+                    id="algorithm" 
+                    required 
+                    style="width: 100%; padding: 0.75rem; border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: white; font-size: 1rem;"
+                >
+                    <option value="AES" selected style="background: #667eea; color: white;">AES (Advanced Encryption Standard) - Recommended</option>
+                    <option value="DES" style="background: #667eea; color: white;">DES (Data Encryption Standard)</option>
+                    <option value="RC4" style="background: #667eea; color: white;">RC4 (Rivest Cipher 4)</option>
+                </select>
+                <small style="color: rgba(255,255,255,0.8); display: block; margin-top: 0.5rem;">
+                    <strong>AES</strong> is the most secure and recommended for sensitive data.
+                </small>
+            </div>
+
+            <!-- Algorithm Info Box -->
+            <div id="algoInfo" style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 4px solid #fff;">
+                <p style="color: white; margin: 0; font-size: 0.9rem;">
+                    <strong>AES:</strong> Military-grade encryption, 256-bit keys. Best security and performance.
+                </p>
+            </div>
+
+            <!-- Upload Button -->
+            <button 
+                type="submit" 
+                style="width: 100%; padding: 1rem; background: white; color: #667eea; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.2);"
+                onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(0,0,0,0.3)';"
+                onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.2)';"
+            >
+                <i class="fas fa-lock"></i> Encrypt & Upload
+            </button>
+
+            <!-- Loading Indicator -->
+            <div id="uploadProgress" style="display: none; margin-top: 1rem; text-align: center;">
+                <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 8px;">
+                    <div class="spinner" style="border: 4px solid rgba(255,255,255,0.3); border-top: 4px solid white; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+                    <p style="color: white; margin-top: 0.5rem; margin-bottom: 0;">Encrypting and uploading...</p>
+                </div>
+            </div>
+        </form>
+
+        <!-- Back Button -->
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <a href="{{ url_for('files.my_files') }}" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.3s;"
+               onmouseover="this.style.opacity='1';"
+               onmouseout="this.style.opacity='0.8';">
+                <i class="fas fa-arrow-left"></i> Back to My Files
+            </a>
+        </div>
+    </div>
+
+    <!-- Info Cards -->
+    <div style="margin-top: 2rem;">
+        <div class="row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 200px; background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <h4 style="color: #667eea; margin-bottom: 0.5rem;">
+                    <i class="fas fa-shield-alt"></i> Secure Encryption
+                </h4>
+                <p style="color: #666; font-size: 0.9rem; margin: 0;">
+                    Your files are encrypted before upload. Only you can decrypt them with your session key.
+                </p>
+            </div>
+            <div style="flex: 1; min-width: 200px; background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <h4 style="color: #764ba2; margin-bottom: 0.5rem;">
+                    <i class="fas fa-chart-line"></i> Performance Tracking
+                </h4>
+                <p style="color: #666; font-size: 0.9rem; margin: 0;">
+                    Encryption times are logged so you can compare algorithm performance.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+input[type="file"]::-webkit-file-upload-button {
+    background: rgba(255,255,255,0.9);
+    color: #667eea;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-right: 1rem;
+}
+
+input[type="file"]::-webkit-file-upload-button:hover {
+    background: white;
+}
+
+select option {
+    padding: 0.5rem;
+}
+</style>
+
+<script>
+// Show loading indicator on form submit
+document.getElementById('uploadForm').addEventListener('submit', function() {
+    document.getElementById('uploadProgress').style.display = 'block';
+    document.querySelector('button[type="submit"]').disabled = true;
+});
+
+// Update algorithm info based on selection
+document.getElementById('algorithm').addEventListener('change', function() {
+    const algoInfo = {
+        'AES': '<strong>AES:</strong> Military-grade encryption, 256-bit keys. Best security and performance.',
+        'DES': '<strong>DES:</strong> Classic encryption, 64-bit keys. Faster but less secure than AES.',
+        'RC4': '<strong>RC4:</strong> Stream cipher, 128-bit keys. Fast for small files but considered weak.'
+    };
+    
+    document.getElementById('algoInfo').innerHTML = 
+        '<p style="color: white; margin: 0; font-size: 0.9rem;">' + 
+        algoInfo[this.value] + 
+        '</p>';
+});
+
+// Update filename display
+function updateFileName() {
+    const input = document.getElementById('file');
+    if (input.files.length > 0) {
+        console.log('Selected file:', input.files[0].name);
+    }
+}
+</script>
+{% endblock %}
